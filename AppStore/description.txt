@@ -1,0 +1,5 @@
+Shuttle Board - one board for every kid's schedule.
+
+Add your kids and their team or school calendar feeds. Shuttle Board merges them into one week view, flags overlapping events and tight travel gaps, and lets you assign who is driving.
+
+Planned features (not all available yet): ICS feed merge, conflict and travel-gap alerts, driver assignment, ICS/print export, JSON backup. Travel times are entered by you and are estimates. No ads, no tracking.
