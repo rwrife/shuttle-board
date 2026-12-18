@@ -35,7 +35,7 @@ Kid names and events stay on the device in a local store. The app fetches only t
 ## Status
 Scaffold only; nothing is built yet. See [PLAN.md](PLAN.md) and the issues.
 
-## Quickstart (planned)
+## Quickstart (developers)
 ```
 npm install
 npm run lint && npm test
