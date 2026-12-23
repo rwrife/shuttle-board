@@ -1,5 +1,6 @@
 {
   "appId": "com.infinityball.shuttleboard",
   "appName": "Shuttle Board",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": { "CapacitorHttp": { "enabled": true } }
 }
