@@ -6,6 +6,7 @@ import { Manage } from './ui/Manage';
 import { Board } from './ui/Board';
 import { buildEvents } from './ui/boardEvents';
 import { addDays, weekStart } from './ui/dates';
+import { shortcutFor } from './ui/shortcuts';
 import './ui/App.css';
 
 const repo = new KeyValueRepository(window.localStorage);
@@ -20,6 +21,20 @@ export function App() {
     void repo.load().then(setData);
   }, []);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const a = shortcutFor(e.key, e.target as HTMLElement, { ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey });
+      if (!a) return;
+      const st = view === 'day' ? 1 : 7;
+      if (a === 'prev') setAnchor((d) => addDays(d, -st));
+      else if (a === 'next') setAnchor((d) => addDays(d, st));
+      else if (a === 'today') setAnchor(new Date());
+      else setView(a);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [view]);
+
   const start = view !== 'day' ? weekStart(anchor) : new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
   const days = view !== 'day' ? 7 : 1;
   const events = useMemo(
@@ -30,7 +45,7 @@ export function App() {
 
   return (
     <div className="app">
-      <header className="bar">
+      <header className="bar" title="Shortcuts: ←/→ move, T today, W week, D day, K kids &amp; calendars">
         <h1>{APP_NAME}</h1>
         <button onClick={() => setAnchor(addDays(anchor, -step))} aria-label="Previous">‹</button>
         <button onClick={() => setAnchor(new Date())}>Today</button>
