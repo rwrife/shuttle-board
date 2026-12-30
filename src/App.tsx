@@ -7,18 +7,26 @@ import { Board } from './ui/Board';
 import { buildEvents } from './ui/boardEvents';
 import { addDays, weekStart } from './ui/dates';
 import { shortcutFor } from './ui/shortcuts';
+import { parseView, pushView, type View } from './ui/viewHistory';
 import './ui/App.css';
 
 const repo = new KeyValueRepository(window.localStorage);
 
 export function App() {
   const [data, setData] = useState<AppData>(emptyData());
-  const [view, setView] = useState<'week' | 'day' | 'manage'>('week');
+  const [view, setView] = useState<View>('week');
+  const changeView = (v: View) => { if (v !== view) { pushView(v); setView(v); } };
   const update = (d: AppData) => { setData(d); void repo.save(d); };
   const [anchor, setAnchor] = useState(() => new Date());
 
   useEffect(() => {
     void repo.load().then(setData);
+  }, []);
+
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => setView(parseView(e.state) ?? 'week');
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   useEffect(() => {
@@ -29,7 +37,7 @@ export function App() {
       if (a === 'prev') setAnchor((d) => addDays(d, -st));
       else if (a === 'next') setAnchor((d) => addDays(d, st));
       else if (a === 'today') setAnchor(new Date());
-      else setView(a);
+      else changeView(a);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -50,9 +58,9 @@ export function App() {
         <button onClick={() => setAnchor(addDays(anchor, -step))} aria-label="Previous">‹</button>
         <button onClick={() => setAnchor(new Date())}>Today</button>
         <button onClick={() => setAnchor(addDays(anchor, step))} aria-label="Next">›</button>
-        <button aria-pressed={view === 'week'} onClick={() => setView('week')}>Week</button>
-        <button aria-pressed={view === 'day'} onClick={() => setView('day')}>Day</button>
-        <button aria-pressed={view === 'manage'} onClick={() => setView('manage')}>Kids &amp; calendars</button>
+        <button aria-pressed={view === 'week'} onClick={() => changeView('week')}>Week</button>
+        <button aria-pressed={view === 'day'} onClick={() => changeView('day')}>Day</button>
+        <button aria-pressed={view === 'manage'} onClick={() => changeView('manage')}>Kids &amp; calendars</button>
       </header>
       <main>
         {data.feeds.length === 0 ? <p>No calendars yet. Add a kid and a calendar feed to see your board.</p> : null}
